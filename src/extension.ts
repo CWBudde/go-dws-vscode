@@ -20,13 +20,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
 
   registerExtensionCommands(context, {
-    restartServer: () => restartLanguageServer(logger),
+    restartServer: async () => await restartLanguageServer(logger, context),
     getServerInfo: describeServerState
   });
 
-  onDidChangeConfiguration(() => restartLanguageServer(logger), context);
+  onDidChangeConfiguration(() => void restartLanguageServer(logger, context), context);
 
-  await ensureLanguageServer(logger);
+  await ensureLanguageServer(logger, context);
 }
 
 export async function deactivate(): Promise<void> {
@@ -34,7 +34,7 @@ export async function deactivate(): Promise<void> {
   disposeLogger();
 }
 
-async function ensureLanguageServer(logger: Logger): Promise<void> {
+async function ensureLanguageServer(logger: Logger, context: vscode.ExtensionContext): Promise<void> {
   if (startingPromise) {
     return startingPromise;
   }
@@ -43,7 +43,7 @@ async function ensureLanguageServer(logger: Logger): Promise<void> {
     await stopLanguageServer();
 
     try {
-      client = await createLanguageClient(logger);
+      client = await createLanguageClient(logger, context);
       await client.start();
       logger.info('Go DWS language server started.');
     } catch (error) {
@@ -57,8 +57,8 @@ async function ensureLanguageServer(logger: Logger): Promise<void> {
   startingPromise = undefined;
 }
 
-async function restartLanguageServer(logger: Logger): Promise<void> {
-  await ensureLanguageServer(logger);
+async function restartLanguageServer(logger: Logger, context: vscode.ExtensionContext): Promise<void> {
+  await ensureLanguageServer(logger, context);
 }
 
 async function stopLanguageServer(): Promise<void> {
