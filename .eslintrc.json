@@ -1,0 +1,17 @@
+﻿{
+  "root": true,
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "project": "./tsconfig.json"
+  },
+  "plugins": ["@typescript-eslint"],
+  "extends": [
+    "eslint:recommended",
+    "plugin:@typescript-eslint/recommended-type-checked"
+  ],
+  "env": {
+    "node": true
+  },
+  "ignorePatterns": ["out", "media", "**/*.d.ts"],
+  "rules": {}
+}

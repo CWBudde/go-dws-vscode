@@ -1,0 +1,87 @@
+{
+  "name": "go-dws",
+  "displayName": "Go DWS",
+  "description": "VS Code extension for the go-dws-lsp language server.",
+  "publisher": "cwbudde",
+  "version": "0.0.1",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CWBudde/go-dws-vscode"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:go",
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "icon": "media/icon.png",
+  "contributes": {
+    "languages": [
+      {
+        "id": "go",
+        "aliases": [
+          "Go"
+        ],
+        "extensions": [
+          ".go"
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "Go DWS",
+      "properties": {
+        "goDws.server.path": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to a custom `go-dws-lsp` binary. Leave empty to use the managed one.",
+          "scope": "window"
+        },
+        "goDws.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Language server trace level.",
+          "scope": "window"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "goDws.restartServer",
+        "title": "Go DWS: Restart Language Server"
+      },
+      {
+        "command": "goDws.showServerInfo",
+        "title": "Go DWS: Show Server Info"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -w -p ./",
+    "lint": "eslint .",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.24",
+    "@types/vscode": "^1.90.0",
+    "@typescript-eslint/eslint-plugin": "^8.10.0",
+    "@typescript-eslint/parser": "^8.10.0",
+    "eslint": "^9.11.1",
+    "typescript": "^5.6.2",
+    "vsce": "^2.15.0"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  }
+}
