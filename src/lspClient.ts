@@ -4,8 +4,8 @@ import { getTraceSetting } from './features/config';
 import { resolveServerExecutable } from './serverDownloader';
 import { Logger } from './logger';
 
-export async function createLanguageClient(logger: Logger): Promise<LanguageClient> {
-  const serverExecutable = await resolveServerExecutable(logger);
+export async function createLanguageClient(logger: Logger, context: vscode.ExtensionContext): Promise<LanguageClient> {
+  const serverExecutable = await resolveServerExecutable(logger, context);
 
   const executable: Executable = {
     command: serverExecutable.command,
