@@ -93,7 +93,10 @@ tmp/
 temp/
 
 # Editor directories and files
-.vscode
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
 .idea
 .DS_Store
 
