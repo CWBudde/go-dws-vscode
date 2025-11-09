@@ -7,10 +7,8 @@ import { disposeLogger, getLogger, Logger } from './logger';
 
 let client: LanguageClient | undefined;
 let startingPromise: Promise<void> | undefined;
-let extensionContext: vscode.ExtensionContext | undefined;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-  extensionContext = context;
   const logger = getLogger();
   logger.info('Activating Go DWS VS Code extension.');
 
@@ -18,16 +16,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     dispose: () => {
       startingPromise = undefined;
       client = undefined;
-      extensionContext = undefined;
     }
   });
 
   registerExtensionCommands(context, {
-    restartServer: () => restartLanguageServer(logger, context),
+    restartServer: async () => await restartLanguageServer(logger, context),
     getServerInfo: describeServerState
   });
 
-  onDidChangeConfiguration(() => restartLanguageServer(logger, context), context);
+  onDidChangeConfiguration(() => void restartLanguageServer(logger, context), context);
 
   await ensureLanguageServer(logger, context);
 }

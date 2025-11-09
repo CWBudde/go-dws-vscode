@@ -1,5 +1,6 @@
 ﻿import * as vscode from 'vscode';
 import * as fs from 'fs/promises';
+import * as fsSync from 'fs';
 import * as path from 'path';
 import * as https from 'https';
 import * as crypto from 'crypto';
@@ -101,7 +102,7 @@ async function downloadFile(url: string, destPath: string, logger: Logger): Prom
         return;
       }
 
-      const file = require('fs').createWriteStream(destPath);
+      const file = fsSync.createWriteStream(destPath);
       response.pipe(file);
 
       file.on('finish', () => {
@@ -110,7 +111,9 @@ async function downloadFile(url: string, destPath: string, logger: Logger): Prom
       });
 
       file.on('error', (err: Error) => {
-        require('fs').unlink(destPath, () => {});
+        fsSync.unlink(destPath, () => {
+          // Ignore unlink errors
+        });
         reject(err);
       });
     }).on('error', reject);
@@ -149,7 +152,8 @@ async function ensureManagedServer(logger: Logger): Promise<string> {
   const assetName = getAssetName(platform);
 
   // Use extension global storage for the binary
-  const context = (global as any).__vscodeExtensionContext as vscode.ExtensionContext;
+  const globalWithContext = global as typeof global & { __vscodeExtensionContext?: vscode.ExtensionContext };
+  const context = globalWithContext.__vscodeExtensionContext;
   if (!context) {
     throw new Error('Extension context not available');
   }
@@ -176,7 +180,8 @@ async function ensureManagedServer(logger: Logger): Promise<string> {
     await downloadFile(downloadUrl, binaryPath, logger);
   } catch (error) {
     logger.error('Failed to download go-dws-lsp', error);
-    throw new Error(`Failed to download go-dws-lsp from ${downloadUrl}: ${error}`);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    throw new Error(`Failed to download go-dws-lsp from ${downloadUrl}: ${errorMessage}`);
   }
 
   // Verify checksum
@@ -198,7 +203,8 @@ async function ensureManagedServer(logger: Logger): Promise<string> {
 export async function resolveServerExecutable(logger: Logger, context?: vscode.ExtensionContext): Promise<ServerLaunchConfiguration> {
   // Store context globally for access in ensureManagedServer
   if (context) {
-    (global as any).__vscodeExtensionContext = context;
+    const globalWithContext = global as typeof global & { __vscodeExtensionContext?: vscode.ExtensionContext };
+    globalWithContext.__vscodeExtensionContext = context;
   }
 
   // First priority: user-configured path
@@ -213,7 +219,8 @@ export async function resolveServerExecutable(logger: Logger, context?: vscode.E
     const managedPath = await ensureManagedServer(logger);
     return { command: managedPath };
   } catch (error) {
-    logger.warn(`Failed to use managed binary: ${error}`);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    logger.warn(`Failed to use managed binary: ${errorMessage}`);
   }
 
   // Final fallback: PATH
